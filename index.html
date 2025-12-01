@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>直角三角形计算器</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        /* 布局卡片样式 */
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card h2 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: 10px;
+            font-size: 1.25rem;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box; /* 确保padding不撑大宽度 */
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            transition: background-color 0.2s;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        /* 结果显示区域 */
+        .result-box {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #eff6ff;
+            border-radius: 4px;
+            border: 1px solid #bfdbfe;
+            display: none; /* 默认隐藏 */
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #cbd5e1;
+            padding-bottom: 4px;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            color: #4b5563;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .error-msg {
+            color: #dc2626;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        /* 简单的三角形图示说明 */
+        .diagram {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+        
+        .note {
+            font-size: 0.85rem;
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📐 直角三角形计算器</h1>
+
+    <div class="diagram">
+        <svg width="200" height="120" viewBox="0 0 200 120">
+            <path d="M40,100 L160,100 L160,20 Z" fill="none" stroke="#2563eb" stroke-width="2"/>
+            <path d="M160,90 L150,90 L150,100" fill="none" stroke="#2563eb" stroke-width="1"/>
+            <text x="55" y="95" font-family="sans-serif" font-size="12">角度 θ</text>
+            <text x="100" y="115" font-family="sans-serif" font-size="12">邻边 (Adjacent)</text>
+            <text x="165" y="60" font-family="sans-serif" font-size="12" style="writing-mode: tb;">对边</text>
+            <text x="90" y="50" font-family="sans-serif" font-size="12">斜边 (Hypotenuse)</text>
+        </svg>
+    </div>
+
+    <div class="card">
+        <h2>功能一：已知 角度 & 邻边</h2>
+        <div class="input-group">
+            <label for="f1-angle">输入角度 (度 °)</label>
+            <input type="number" id="f1-angle" placeholder="例如: 30">
+        </div>
+        <div class="input-group">
+            <label for="f1-adj">输入邻边长度 (mm)</label>
+            <input type="number" id="f1-adj" placeholder="例如: 100">
+        </div>
+        <button onclick="calculateFunction1()">计算边长与三角函数</button>
+        <div id="f1-error" class="error-msg"></div>
+        
+        <div id="f1-result" class="result-box">
+            <div class="result-item"><span class="result-label">角度 (弧度):</span> <span class="result-value" id="res1-rad"></span></div>
+            <div class="result-item"><span class="result-label">正弦值 (sin):</span> <span class="result-value" id="res1-sin"></span></div>
+            <div class="result-item"><span class="result-label">余弦值 (cos):</span> <span class="result-value" id="res1-cos"></span></div>
+            <div class="result-item"><span class="result-label">正切值 (tan):</span> <span class="result-value" id="res1-tan"></span></div>
+            <div class="result-item"><span class="result-label">对边长 (mm):</span> <span class="result-value" id="res1-opp"></span></div>
+            <div class="result-item"><span class="result-label">斜边长 (mm):</span> <span class="result-value" id="res1-hyp"></span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>功能二：已知 任意两边长</h2>
+        <div class="note">请在下方三个输入框中<b>填写任意两个</b>，留空一个。</div>
+        
+        <div class="input-group">
+            <label for="f2-hyp">斜边长度 (mm)</label>
+            <input type="number" id="f2-hyp" placeholder="斜边">
+        </div>
+        <div class="input-group">
+            <label for="f2-adj">邻边长度 (mm)</label>
+            <input type="number" id="f2-adj" placeholder="邻边">
+        </div>
+        <div class="input-group">
+            <label for="f2-opp">对边长度 (mm)</label>
+            <input type="number" id="f2-opp" placeholder="对边">
+        </div>
+
+        <button onclick="calculateFunction2()">计算角度与第三边</button>
+        <div id="f2-error" class="error-msg"></div>
+
+        <div id="f2-result" class="result-box">
+            <div class="result-item"><span class="result-label">计算出的第三边 (mm):</span> <span class="result-value" id="res2-missing"></span></div>
+            <div class="result-item"><span class="result-label">角度 (度 °):</span> <span class="result-value" id="res2-deg"></span></div>
+            <div class="result-item"><span class="result-label">角度 (弧度):</span> <span class="result-value" id="res2-rad"></span></div>
+            <div class="result-item"><span class="result-label">正弦值 (sin):</span> <span class="result-value" id="res2-sin"></span></div>
+            <div class="result-item"><span class="result-label">余弦值 (cos):</span> <span class="result-value" id="res2-cos"></span></div>
+            <div class="result-item"><span class="result-label">正切值 (tan):</span> <span class="result-value" id="res2-tan"></span></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 辅助函数：四舍五入保留4位小数
+    function round(num) {
+        return Math.round(num * 10000) / 10000;
+    }
+
+    // 功能一：已知角度和邻边
+    function calculateFunction1() {
+        const angleDeg = parseFloat(document.getElementById('f1-angle').value);
+        const adj = parseFloat(document.getElementById('f1-adj').value);
+        const errorDiv = document.getElementById('f1-error');
+        const resultDiv = document.getElementById('f1-result');
+
+        // 重置显示
+        errorDiv.style.display = 'none';
+        resultDiv.style.display = 'none';
+
+        // 校验输入
+        if (isNaN(angleDeg) || isNaN(adj)) {
+            errorDiv.innerText = "请输入有效的数字。";
+            errorDiv.style.display = 'block';
+            return;
+        }
+        if (angleDeg <= 0 || angleDeg >= 90) {
+            errorDiv.innerText = "直角三角形的锐角必须大于0度且小于90度。";
+            errorDiv.style.display = 'block';
+            return;
+        }
+        if (adj <= 0) {
+            errorDiv.innerText = "边长必须大于0。";
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        // 计算逻辑
+        // 1. 角度转弧度
+        const rad = angleDeg * (Math.PI / 180);
+        
+        // 2. 三角函数值
+        const sinVal = Math.sin(rad);
+        const cosVal = Math.cos(rad);
+        const tanVal = Math.tan(rad);
+
+        // 3. 计算边长
+        // tan = 对 / 邻 => 对 = 邻 * tan
+        const opp = adj * tanVal;
+        // cos = 邻 / 斜 => 斜 = 邻 / cos
+        const hyp = adj / cosVal;
+
+        // 输出结果
+        document.getElementById('res1-rad').innerText = round(rad);
+        document.getElementById('res1-sin').innerText = round(sinVal);
+        document.getElementById('res1-cos').innerText = round(cosVal);
+        document.getElementById('res1-tan').innerText = round(tanVal);
+        document.getElementById('res1-opp').innerText = round(opp);
+        document.getElementById('res1-hyp').innerText = round(hyp);
+
+        resultDiv.style.display = 'block';
+    }
+
+    // 功能二：已知任意两边
+    function calculateFunction2() {
+        //以此获取输入框的值，空值会变成 NaN
+        const hInput = document.getElementById('f2-hyp').value;
+        const aInput = document.getElementById('f2-adj').value;
+        const oInput = document.getElementById('f2-opp').value;
+
+        const h = hInput === "" ? NaN : parseFloat(hInput);
+        const a = aInput === "" ? NaN : parseFloat(aInput);
+        const o = oInput === "" ? NaN : parseFloat(oInput);
+
+        const errorDiv = document.getElementById('f2-error');
+        const resultDiv = document.getElementById('f2-result');
+
+        errorDiv.style.display = 'none';
+        resultDiv.style.display = 'none';
+
+        // 统计输入了几个值
+        let inputCount = 0;
+        if (!isNaN(h)) inputCount++;
+        if (!isNaN(a)) inputCount++;
+        if (!isNaN(o)) inputCount++;
+
+        if (inputCount !== 2) {
+            errorDiv.innerText = "请恰好输入两个边长的数值。";
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        if ((!isNaN(h) && h <= 0) || (!isNaN(a) && a <= 0) || (!isNaN(o) && o <= 0)) {
+            errorDiv.innerText = "边长必须大于0。";
+            errorDiv.style.display = 'block';
+            return;
+        }
+
+        let calculatedAngleRad = 0;
+        let missingSideLen = 0;
+        let missingSideName = "";
+
+        // 场景判断
+        // 1. 已知 斜边(h) 和 邻边(a)
+        if (!isNaN(h) && !isNaN(a)) {
+            if (a >= h) {
+                errorDiv.innerText = "逻辑错误：直角边（邻边）不能大于或等于斜边。";
+                errorDiv.style.display = 'block';
+                return;
+            }
+            // cos(theta) = a / h
+            calculatedAngleRad = Math.acos(a / h);
+            // 勾股定理求对边
+            missingSideLen = Math.sqrt(h*h - a*a);
+            missingSideName = "对边";
+        }
+        // 2. 已知 斜边(h) 和 对边(o)
+        else if (!isNaN(h) && !isNaN(o)) {
+            if (o >= h) {
+                errorDiv.innerText = "逻辑错误：直角边（对边）不能大于或等于斜边。";
+                errorDiv.style.display = 'block';
+                return;
+            }
+            // sin(theta) = o / h
+            calculatedAngleRad = Math.asin(o / h);
+            // 勾股定理求邻边
+            missingSideLen = Math.sqrt(h*h - o*o);
+            missingSideName = "邻边";
+        }
+        // 3. 已知 邻边(a) 和 对边(o)
+        else if (!isNaN(a) && !isNaN(o)) {
+            // tan(theta) = o / a
+            calculatedAngleRad = Math.atan(o / a);
+            // 勾股定理求斜边
+            missingSideLen = Math.sqrt(a*a + o*o);
+            missingSideName = "斜边";
+        }
+
+        // 计算三角函数值
+        const sinVal = Math.sin(calculatedAngleRad);
+        const cosVal = Math.cos(calculatedAngleRad);
+        const tanVal = Math.tan(calculatedAngleRad);
+        const degVal = calculatedAngleRad * (180 / Math.PI);
+
+        // 输出结果
+        document.getElementById('res2-missing').innerText = `${missingSideName}: ${round(missingSideLen)}`;
+        document.getElementById('res2-deg').innerText = round(degVal);
+        document.getElementById('res2-rad').innerText = round(calculatedAngleRad);
+        document.getElementById('res2-sin').innerText = round(sinVal);
+        document.getElementById('res2-cos').innerText = round(cosVal);
+        document.getElementById('res2-tan').innerText = round(tanVal);
+
+        resultDiv.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
